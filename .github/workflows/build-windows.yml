@@ -1,4 +1,4 @@
-name: Build Windows BunnyPet.exe
+name: Build Windows BunnyPet
 
 on:
   push:
@@ -20,20 +20,24 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Build BunnyPet.exe
+      - name: Build BunnyPet Folder & Zip
         shell: pwsh
         run: |
-          pyinstaller --noconfirm --onefile --windowed --name "BunnyPet" --icon="bunny_icon.png" bunny_pet.py
-          $hash = (Get-FileHash -Algorithm SHA256 dist\BunnyPet.exe).Hash
-          "$hash  BunnyPet.exe" | Out-File -Encoding ascii dist\BunnyPet.exe.sha256
+          pyinstaller --noconfirm --onedir --windowed --name "BunnyPet" --icon="bunny_icon.png" bunny_pet.py
+          Compress-Archive -Path dist\BunnyPet\* -DestinationPath dist\BunnyPet-Windows.zip
+          $hash = (Get-FileHash -Algorithm SHA256 dist\BunnyPet-Windows.zip).Hash
+          "$hash  BunnyPet-Windows.zip" | Out-File -Encoding ascii dist\BunnyPet-Windows.zip.sha256
       - name: Publish Windows Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Bunny Desktop Pet v1.0.0 (Windows)
+          tag_name: v1.0.1
+          name: Bunny Desktop Pet v1.0.1 (Windows)
           make_latest: true
           files: |
-            dist/BunnyPet.exe
-            dist/BunnyPet.exe.sha256
+            dist/BunnyPet-Windows.zip
+            dist/BunnyPet-Windows.zip.sha256
           body: |
-            Download **BunnyPet.exe** below and double-click it on Windows to play (click **More info -> Run anyway** if SmartScreen prompts once).
+            ### How to Play (Windows)
+            1. Download **BunnyPet-Windows.zip** below.
+            2. Right-click the downloaded zip -> **Extract All...**
+            3. Open the extracted folder and double-click **BunnyPet.exe**!
